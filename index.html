@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NEXVAULT — Universal Download Commander</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a0c12;--sf:#13161f;--sf2:#1a1e2a;--bd:#252b3b;--bd2:#303748;--ac:#a78bfa;--ac2:#34d399;--tx:#f1f0f7;--mu:#6b7396;--ok:#34d399;--wn:#fbbf24;--er:#f87171;--r:10px;--mono:"JetBrains Mono",monospace;--sans:"Inter",system-ui,sans-serif}
+body.light{--bg:#f0eff8;--sf:#fff;--sf2:#e8e7f4;--bd:#d4d2e8;--bd2:#b8b5d8;--ac:#6d28d9;--ac2:#059669;--tx:#1a1928;--mu:#5c5a7a;--ok:#059669;--wn:#b45309;--er:#dc2626}
+body{font-family:var(--sans);background:var(--bg);color:var(--tx);min-height:100vh;padding:20px 16px 60px;font-size:14px;max-width:780px;margin:0 auto;transition:background .2s,color .2s}
+
+/* HEADER */
+.hdr{display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.logo{width:46px;height:46px;background:linear-gradient(135deg,#7c3aed,#059669);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;box-shadow:0 0 0 1px rgba(167,139,250,.3)}
+.brand{flex:1}
+.brand h1{font-size:22px;font-weight:800;letter-spacing:-.04em;background:linear-gradient(90deg,#a78bfa,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.brand p{font-size:11px;color:var(--mu);margin-top:2px;letter-spacing:.04em;text-transform:uppercase}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.theme-btn,.icon-btn{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:7px 11px;color:var(--tx);cursor:pointer;font-size:14px;transition:all .15s}
+.theme-btn:hover,.icon-btn:hover{background:var(--sf2);border-color:var(--bd2)}
+
+/* SITE BADGE */
+.site-badge{display:none;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid;margin-top:8px}
+.site-badge.on{display:inline-flex}
+
+/* PILLS */
+.pill-row{display:flex;gap:6px;flex-wrap:wrap}
+.pill{padding:7px 13px;border-radius:8px;border:1px solid var(--bd);background:var(--sf);color:var(--mu);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;user-select:none;white-space:nowrap}
+.pill:hover{border-color:var(--bd2);color:var(--tx)}
+.pill.on{border-color:var(--ac);background:rgba(167,139,250,.1);color:var(--tx)}
+.pill.on.plat-w{border-color:#0078d4;background:rgba(0,120,212,.1)}
+.pill.on.plat-m{border-color:#888;background:rgba(136,136,136,.1)}
+.pill.on.plat-l{border-color:#e95420;background:rgba(233,84,32,.1)}
+
+/* TOP BARS */
+.update-bar{background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.18);border-radius:var(--r);padding:10px 16px;margin-bottom:14px;font-size:12px;color:var(--ac2);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.update-cmd{font-family:var(--mono);flex:1;font-size:11px;color:var(--tx);min-width:0}
+.speed-bar{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:11px 16px;margin-bottom:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.speed-info{font-size:12px;color:var(--ac2);font-family:var(--mono);margin-left:auto;white-space:nowrap}
+
+/* SUPPORTED SITES */
+.sites-toggle{font-size:12px;color:var(--ac);cursor:pointer;user-select:none;padding:8px 0;display:flex;align-items:center;gap:6px}
+.sites-grid{display:none;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:10px 0 14px;padding:14px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r)}
+.sites-grid.on{display:grid}
+.site-chip{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:7px;border:1px solid var(--bd);background:var(--sf2);font-size:11px;color:var(--mu);cursor:default;transition:border-color .15s}
+.site-chip:hover{border-color:var(--bd2);color:var(--tx)}
+.site-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* TABS */
+.tabs{display:flex;border-bottom:1px solid var(--bd);margin-bottom:20px;overflow-x:auto;gap:0}
+.tab{padding:10px 14px;font-size:13px;font-weight:500;color:var(--mu);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s;margin-bottom:-1px}
+.tab:hover{color:var(--tx)}
+.tab.on{color:var(--ac);border-bottom-color:var(--ac)}
+
+/* PANELS */
+.panel{display:none}.panel.on{display:block}
+
+/* FORM */
+.sec{margin-bottom:18px}
+.lbl{display:block;font-size:11px;font-weight:600;color:var(--mu);letter-spacing:.05em;text-transform:uppercase;margin-bottom:7px}
+input[type=text],input[type=time],textarea,select{width:100%;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:11px 14px;font-size:13px;color:var(--tx);font-family:var(--sans);outline:none;transition:border-color .15s}
+input[type=text]:focus,input[type=time]:focus,textarea:focus{border-color:var(--ac)}
+input[type=text]::placeholder,textarea::placeholder{color:var(--mu)}
+textarea{resize:vertical;min-height:90px;line-height:1.6}
+select{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%236b7396' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+
+/* LOCATION BOX */
+.loc-box{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:14px 16px}
+.loc-preview{font-family:var(--mono);font-size:11px;color:var(--ac2);margin-top:8px;word-break:break-all;line-height:1.7;padding:8px 12px;background:var(--sf2);border-radius:7px}
+
+/* TOGGLES */
+.tog-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tog-row{display:flex;align-items:center;justify-content:space-between;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:10px 14px}
+.tog-lbl{font-size:13px;font-weight:500}
+.tog-sub{font-size:11px;color:var(--mu);margin-top:2px}
+.sw{position:relative;width:38px;height:22px;flex-shrink:0}
+.sw input{opacity:0;width:0;height:0}
+.sw-t{position:absolute;inset:0;background:var(--bd2);border-radius:22px;cursor:pointer;transition:background .2s}
+.sw-t::before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw input:checked+.sw-t{background:var(--ac)}
+.sw input:checked+.sw-t::before{transform:translateX(16px)}
+
+/* 2-COL */
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:500px){.row2,.tog-grid{grid-template-columns:1fr}}
+
+/* DIVIDER */
+.hr{height:1px;background:var(--bd);margin:6px 0 18px}
+
+/* BUTTONS */
+.btn-primary{width:100%;padding:14px;background:linear-gradient(135deg,#7c3aed,#059669);border:none;border-radius:var(--r);color:#fff;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .15s;font-family:var(--sans);margin-bottom:14px;letter-spacing:-.01em}
+.btn-primary:hover{opacity:.9}
+.btn-sm{font-size:12px;padding:6px 14px;border-radius:7px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);cursor:pointer;font-family:var(--sans);transition:all .15s;white-space:nowrap}
+.btn-sm:hover{border-color:var(--bd2);background:var(--sf2)}
+.btn-sm.ok{border-color:var(--ok);color:var(--ok)}
+.btn-danger{color:var(--er);border-color:var(--er)}
+.btn-danger:hover{background:rgba(248,113,113,.1)}
+
+/* WARN */
+.warn{display:none;background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.28);border-radius:var(--r);padding:10px 14px;font-size:12px;color:var(--wn);margin-bottom:12px;line-height:1.7}
+.warn.on{display:block}
+
+/* OUTPUT */
+.out{display:none;background:var(--sf);border:1.5px solid var(--ac);border-radius:var(--r);overflow:hidden}
+.out.on{display:block}
+.out-hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--bd)}
+.out-title{font-size:11px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
+.out-code{padding:14px 16px;font-family:var(--mono);font-size:11.5px;line-height:1.85;color:#c9d1f5;white-space:pre;overflow-x:auto}
+body.light .out-code{color:#1a1928}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--bd);background:var(--sf2)}
+.chip{font-size:11px;padding:2px 9px;border-radius:20px;background:rgba(255,255,255,.05);color:var(--mu)}
+body.light .chip{background:rgba(0,0,0,.05)}
+.chip b{color:var(--tx);font-weight:500}
+
+/* FILE TYPE */
+.ftype-badge{display:none;align-items:center;gap:8px;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600;border:1px solid var(--bd);margin-top:8px;background:var(--sf2)}
+.ftype-badge.on{display:inline-flex}
+.ftype-icon{font-size:16px}
+.fcat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-bottom:16px}
+.fcat{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--sf);font-size:12px;color:var(--mu)}
+.fcat-icon{font-size:16px;flex-shrink:0}
+.fcat-label{font-size:11px;font-weight:600;color:var(--tx);display:block}
+.fcat-sub{font-size:10px;color:var(--mu)}
+.method-card{border:1px solid var(--bd);border-radius:var(--r);padding:12px 16px;cursor:pointer;transition:all .15s;background:var(--sf);margin-bottom:8px}
+.method-card.on{border-color:var(--ac);background:rgba(167,139,250,.07)}
+.method-card:hover{border-color:var(--bd2)}
+.method-title{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.method-sub{font-size:11px;color:var(--mu);margin-top:4px;line-height:1.5}
+.method-tag{font-size:10px;padding:2px 7px;border-radius:20px;background:rgba(52,211,153,.12);color:var(--ok);margin-left:auto;font-weight:500}
+/* TEMPLATE */
+.tmpl-display{background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:10px 14px;font-family:var(--mono);font-size:13px;color:var(--tx);min-height:40px;word-break:break-all;line-height:1.6;margin-bottom:8px}
+.token-grid{display:flex;gap:6px;flex-wrap:wrap}
+.token-btn{font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid var(--bd);background:var(--sf);color:var(--mu);cursor:pointer;transition:all .15s;font-family:var(--mono)}
+.token-btn:hover{border-color:var(--ac);color:var(--ac)}
+
+/* PRESETS / HISTORY */
+.preset-item{display:flex;align-items:center;background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:10px 14px;margin-bottom:8px;gap:10px}
+.preset-name{font-size:13px;font-weight:500;flex:1}
+.preset-meta{font-size:11px;color:var(--mu)}
+.hist-item{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:10px 14px;margin-bottom:8px}
+.hist-cmd{font-family:var(--mono);font-size:11px;color:var(--mu);white-space:pre;overflow-x:auto;margin-top:6px;max-height:60px}
+.empty-state{text-align:center;color:var(--mu);font-size:13px;padding:24px 0}
+
+/* QR */
+#qr-wrap{margin-top:12px;justify-content:center;background:white;padding:12px;border-radius:8px;display:none}
+#qr-wrap.on{display:flex}
+.sched-out{display:none;margin-top:10px}
+.sched-code{background:var(--sf);border:1px solid var(--bd);border-radius:8px;font-size:11px;padding:10px 14px;white-space:pre;overflow-x:auto;font-family:var(--mono);color:var(--tx)}
+
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="logo">&#9889;</div>
+  <div class="brand">
+    <h1>NEXVAULT</h1>
+    <p>Universal Download Commander &bull; Videos &bull; Audio &bull; Files &bull; 1000+ Sites</p>
+  </div>
+  <div class="hdr-right">
+    <div class="pill-row" id="plat-pills">
+      <div class="pill on plat-w" data-p="windows" onclick="setPlatform(this)">&#128250; Windows</div>
+      <div class="pill plat-m" data-p="macos" onclick="setPlatform(this)">&#63743; macOS</div>
+      <div class="pill plat-l" data-p="linux" onclick="setPlatform(this)">&#128039; Linux</div>
+    </div>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">&#9728;&#65039;</button>
+  </div>
+</div>
+
+<!-- UPDATE BAR -->
+<div class="update-bar">
+  <span>Keep yt-dlp updated:</span>
+  <code class="update-cmd" id="updateCmd">winget upgrade yt-dlp</code>
+  <button class="btn-sm" onclick="copyText(document.getElementById('updateCmd').textContent)">Copy</button>
+</div>
+
+<!-- SPEED BAR -->
+<div class="speed-bar">
+  <span style="font-size:12px;color:var(--mu);font-weight:600">Connection:</span>
+  <div class="pill-row" id="speed-pills" style="margin:0">
+    <div class="pill on" data-s="fibre" onclick="setSpeed(this)">&#9889; Fibre</div>
+    <div class="pill" data-s="4g" onclick="setSpeed(this)">&#128246; 4G</div>
+    <div class="pill" data-s="3g" onclick="setSpeed(this)">&#128241; 3G</div>
+    <div class="pill" data-s="slow" onclick="setSpeed(this)">&#128012; Slow</div>
+  </div>
+  <span class="speed-info" id="speedInfo">-N 16 &bull; 16 parallel streams</span>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab on" data-t="download" onclick="switchTab(this)">&#11015; Download</div>
+  <div class="tab" data-t="batch" onclick="switchTab(this)">&#128203; Batch</div>
+  <div class="tab" data-t="music" onclick="switchTab(this)">&#127925; Music</div>
+  <div class="tab" data-t="advanced" onclick="switchTab(this)">&#9881; Advanced</div>
+  <div class="tab" data-t="files" onclick="switchTab(this)">&#128193; Files</div>
+  <div class="tab" data-t="presets" onclick="switchTab(this)">&#128278; Presets</div>
+</div>
+
+<!-- ===== DOWNLOAD TAB ===== -->
+<div class="panel on" id="panel-download">
+
+  <!-- SUPPORTED SITES -->
+  <div class="sites-toggle" onclick="toggleSites(this)">
+    <span id="sitesArrow">&#9654;</span> Supported sites (1000+) &mdash; click to browse
+  </div>
+  <div class="sites-grid" id="sitesGrid">
+    <div class="site-chip"><div class="site-dot" style="background:#ff0000"></div>YouTube</div>
+    <div class="site-chip"><div class="site-dot" style="background:#1ab7ea"></div>Vimeo</div>
+    <div class="site-chip"><div class="site-dot" style="background:#010101"></div>TikTok</div>
+    <div class="site-chip"><div class="site-dot" style="background:#1da1f2"></div>X / Twitter</div>
+    <div class="site-chip"><div class="site-dot" style="background:#e1306c"></div>Instagram</div>
+    <div class="site-chip"><div class="site-dot" style="background:#9146ff"></div>Twitch</div>
+    <div class="site-chip"><div class="site-dot" style="background:#ff4500"></div>Reddit</div>
+    <div class="site-chip"><div class="site-dot" style="background:#1877f2"></div>Facebook</div>
+    <div class="site-chip"><div class="site-dot" style="background:#ff0000"></div>Rumble</div>
+    <div class="site-chip"><div class="site-dot" style="background:#0066dc"></div>Dailymotion</div>
+    <div class="site-chip"><div class="site-dot" style="background:#ff5500"></div>SoundCloud</div>
+    <div class="site-chip"><div class="site-dot" style="background:#00b2ff"></div>Bilibili</div>
+    <div class="site-chip"><div class="site-dot" style="background:#fa2d48"></div>Niconico</div>
+    <div class="site-chip"><div class="site-dot" style="background:#e60023"></div>Pinterest</div>
+    <div class="site-chip"><div class="site-dot" style="background:#00aff4"></div>Skype</div>
+    <div class="site-chip"><div class="site-dot" style="background:#f00"></div>Streamable</div>
+    <div class="site-chip"><div class="site-dot" style="background:#6441a5"></div>Mixer</div>
+    <div class="site-chip"><div class="site-dot" style="background:#ff9000"></div>Odysee / LBRY</div>
+    <div class="site-chip"><div class="site-dot" style="background:#ff6600"></div>Peertube</div>
+    <div class="site-chip"><div class="site-dot" style="background:#333"></div>+ 980 more&hellip;</div>
+  </div>
+
+  <div class="sec">
+    <label class="lbl" for="url">Media URL &mdash; any website</label>
+    <div style="display:flex;gap:8px">
+      <input type="text" id="url" placeholder="Paste URL from YouTube, TikTok, Vimeo, Twitter, Instagram..." oninput="detectSite(this.value)">
+      <button class="btn-sm" onclick="pasteClipboard('url')">&#128203; Paste</button>
+    </div>
+    <div class="site-badge" id="siteBadge"></div>
+  </div>
+
+  <!-- LOCATION -->
+  <div class="sec">
+    <label class="lbl">Download location</label>
+    <div class="loc-box">
+      <input type="text" id="folder" placeholder="C:\Users\ofori\Downloads" style="margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <span style="font-size:12px;color:var(--mu);font-weight:600">Organise by:</span>
+        <div class="pill-row" id="org-pills" style="margin:0">
+          <div class="pill on" data-org="none" onclick="pick(this,'org')">None</div>
+          <div class="pill" data-org="site" onclick="pick(this,'org')">&#127760; Site name</div>
+          <div class="pill" data-org="date" onclick="pick(this,'org')">&#128197; Year / Month</div>
+          <div class="pill" data-org="both" onclick="pick(this,'org')">&#127760;&#128197; Site + Date</div>
+        </div>
+      </div>
+      <div class="loc-preview" id="locPreview">C:\Users\ofori\Downloads\%(title)s.%(ext)s</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <label class="lbl">Quality</label>
+    <div class="pill-row" id="q-pills">
+      <div class="pill on" data-q="4k" onclick="pick(this,'q')">4K &#9733;</div>
+      <div class="pill" data-q="1440" onclick="pick(this,'q')">1440p</div>
+      <div class="pill" data-q="1080" onclick="pick(this,'q')">1080p</div>
+      <div class="pill" data-q="720" onclick="pick(this,'q')">720p</div>
+      <div class="pill" data-q="auto" onclick="pick(this,'q')">Best available</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <label class="lbl">Output format</label>
+    <div class="pill-row" id="f-pills">
+      <div class="pill on" data-f="mkv" onclick="pick(this,'f')">MKV <span style="font-size:10px;opacity:.6">lossless</span></div>
+      <div class="pill" data-f="mp4" onclick="pick(this,'f')">MP4 <span style="font-size:10px;opacity:.6">universal</span></div>
+      <div class="pill" data-f="webm" onclick="pick(this,'f')">WebM <span style="font-size:10px;opacity:.6">small</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <label class="lbl">Options</label>
+    <div class="tog-grid">
+      <div class="tog-row"><div><div class="tog-lbl">Subtitles</div><div class="tog-sub">Embed available subs</div></div><label class="sw"><input type="checkbox" id="tSubs"><div class="sw-t"></div></label></div>
+      <div class="tog-row"><div><div class="tog-lbl">Thumbnail</div><div class="tog-sub">Embed as cover art</div></div><label class="sw"><input type="checkbox" id="tThumb"><div class="sw-t"></div></label></div>
+      <div class="tog-row"><div><div class="tog-lbl">SponsorBlock</div><div class="tog-sub">Remove sponsor ads</div></div><label class="sw"><input type="checkbox" id="tSponsor"><div class="sw-t"></div></label></div>
+      <div class="tog-row"><div><div class="tog-lbl">Metadata</div><div class="tog-sub">Title, date, channel</div></div><label class="sw"><input type="checkbox" id="tMeta"><div class="sw-t"></div></label></div>
+      <div class="tog-row"><div><div class="tog-lbl">Skip downloaded</div><div class="tog-sub">Never re-download</div></div><label class="sw"><input type="checkbox" id="tSkip"><div class="sw-t"></div></label></div>
+      <div class="tog-row"><div><div class="tog-lbl">Split chapters</div><div class="tog-sub">One file per chapter</div></div><label class="sw"><input type="checkbox" id="tChapters"><div class="sw-t"></div></label></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BATCH TAB ===== -->
+<div class="panel" id="panel-batch">
+  <div class="sec">
+    <label class="lbl">URLs &mdash; one per line (any mix of sites)</label>
+    <textarea id="batchUrls" placeholder="https://www.youtube.com/watch?v=abc&#10;https://vimeo.com/123456&#10;https://www.tiktok.com/@user/video/789&#10;https://twitter.com/user/status/456"></textarea>
+  </div>
+  <div class="sec">
+    <label class="lbl">Download location</label>
+    <div class="loc-box">
+      <input type="text" id="batchFolder" placeholder="C:\Users\ofori\Downloads" style="margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span style="font-size:12px;color:var(--mu);font-weight:600">Organise by:</span>
+        <div class="pill-row" id="borg-pills" style="margin:0">
+          <div class="pill on" data-borg="none" onclick="pick(this,'borg')">None</div>
+          <div class="pill" data-borg="site" onclick="pick(this,'borg')">&#127760; Site</div>
+          <div class="pill" data-borg="date" onclick="pick(this,'borg')">&#128197; Date</div>
+          <div class="pill" data-borg="both" onclick="pick(this,'borg')">Both</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sec">
+    <label class="lbl">Batch mode</label>
+    <div class="pill-row" id="bm-pills">
+      <div class="pill on" data-bm="loop" onclick="pick(this,'bm')">&#128257; Script loop</div>
+      <div class="pill" data-bm="file" onclick="pick(this,'bm')">&#128196; Batch .txt file</div>
+    </div>
+  </div>
+  <p style="font-size:12px;color:var(--mu);margin-bottom:16px">yt-dlp auto-detects each site. Mix YouTube, Vimeo, TikTok and any other site freely in one batch.</p>
+</div>
+
+<!-- ===== MUSIC TAB ===== -->
+<div class="panel" id="panel-music">
+  <div class="sec">
+    <label class="lbl">Audio URL &mdash; any music / video site</label>
+    <div style="display:flex;gap:8px">
+      <input type="text" id="musicUrl" placeholder="YouTube, SoundCloud, Bandcamp, Spotify, Vimeo...">
+      <button class="btn-sm" onclick="pasteClipboard('musicUrl')">&#128203; Paste</button>
+    </div>
+  </div>
+  <div class="sec">
+    <label class="lbl">Save to folder</label>
+    <div class="loc-box">
+      <input type="text" id="musicFolder" placeholder="C:\Users\ofori\Music">
+      <div style="display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap">
+        <span style="font-size:12px;color:var(--mu);font-weight:600">Organise by:</span>
+        <div class="pill-row" id="morg-pills" style="margin:0">
+          <div class="pill on" data-morg="none" onclick="pick(this,'morg')">None</div>
+          <div class="pill" data-morg="site" onclick="pick(this,'morg')">&#127760; Site</div>
+          <div class="pill" data-morg="artist" onclick="pick(this,'morg')">&#127928; Artist</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sec">
+    <label class="lbl">Audio format</label>
+    <div class="pill-row" id="af-pills">
+      <div class="pill on" data-af="mp3" onclick="pick(this,'af')">MP3</div>
+      <div class="pill" data-af="m4a" onclick="pick(this,'af')">M4A</div>
+      <div class="pill" data-af="flac" onclick="pick(this,'af')">FLAC</div>
+      <div class="pill" data-af="ogg" onclick="pick(this,'af')">OGG</div>
+      <div class="pill" data-af="wav" onclick="pick(this,'af')">WAV</div>
+    </div>
+  </div>
+  <div class="sec">
+    <label class="lbl">Audio quality</label>
+    <div class="pill-row" id="aq-pills">
+      <div class="pill on" data-aq="0" onclick="pick(this,'aq')">Best (VBR)</div>
+      <div class="pill" data-aq="320" onclick="pick(this,'aq')">320 kbps</div>
+      <div class="pill" data-aq="192" onclick="pick(this,'aq')">192 kbps</div>
+      <div class="pill" data-aq="128" onclick="pick(this,'aq')">128 kbps</div>
+    </div>
+  </div>
+  <div class="sec">
+    <label class="lbl">Music options</label>
+    <div class="tog-grid">
+      <div class="tog-row"><div><div class="tog-lbl">Embed thumbnail</div><div class="tog-sub">Album art in file</div></div><label class="sw"><input type="checkbox" id="mThumb" checked><div class="sw-t"></div></label></div>
+      <div class="tog-row"><div><div class="tog-lbl">ID3 metadata</div><div class="tog-sub">Title, artist, date</div></div><label class="sw"><input type="checkbox" id="mMeta" checked><div class="sw-t"></div></label></div>
+      <div class="tog-row"><div><div class="tog-lbl">SponsorBlock</div><div class="tog-sub">Remove intros / ads</div></div><label class="sw"><input type="checkbox" id="mSponsor"><div class="sw-t"></div></label></div>
+      <div class="tog-row"><div><div class="tog-lbl">Skip downloaded</div><div class="tog-sub">Build music archive</div></div><label class="sw"><input type="checkbox" id="mSkip"><div class="sw-t"></div></label></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADVANCED TAB ===== -->
+<div class="panel" id="panel-advanced">
+  <div class="sec">
+    <label class="lbl">&#9986; Clip specific section</label>
+    <div class="row2">
+      <div><label class="lbl" style="font-size:10px">Start (HH:MM:SS)</label><input type="text" id="clipStart" placeholder="00:05:00"></div>
+      <div><label class="lbl" style="font-size:10px">End (HH:MM:SS)</label><input type="text" id="clipEnd" placeholder="00:12:30"></div>
+    </div>
+    <p style="font-size:11px;color:var(--mu);margin-top:6px">Leave empty for full download. Uses --download-sections.</p>
+  </div>
+  <div class="hr"></div>
+  <div class="sec">
+    <label class="lbl">&#127850; Cookie browser (members-only / age-restricted)</label>
+    <div class="pill-row" id="ck-pills">
+      <div class="pill on" data-ck="" onclick="pick(this,'ck')">None</div>
+      <div class="pill" data-ck="chrome" onclick="pick(this,'ck')">Chrome</div>
+      <div class="pill" data-ck="firefox" onclick="pick(this,'ck')">Firefox</div>
+      <div class="pill" data-ck="edge" onclick="pick(this,'ck')">Edge</div>
+      <div class="pill" data-ck="brave" onclick="pick(this,'ck')">Brave</div>
+      <div class="pill" data-ck="safari" onclick="pick(this,'ck')">Safari</div>
+    </div>
+  </div>
+  <div class="hr"></div>
+  <div class="sec">
+    <label class="lbl">&#127760; Proxy / geo-unlock</label>
+    <input type="text" id="proxyInput" placeholder="socks5://127.0.0.1:1080  or  http://proxy:port">
+    <p style="font-size:11px;color:var(--mu);margin-top:6px">Supports SOCKS5 and HTTP proxies.</p>
+  </div>
+  <div class="hr"></div>
+  <div class="sec">
+    <label class="lbl">&#128196; Filename template builder</label>
+    <div class="tmpl-display" id="tmplDisplay">%(title)s.%(ext)s</div>
+    <div class="token-grid" style="margin-bottom:8px">
+      <button class="token-btn" onclick="addToken('%(title)s')">title</button>
+      <button class="token-btn" onclick="addToken('%(uploader)s')">uploader</button>
+      <button class="token-btn" onclick="addToken('%(upload_date)s')">date</button>
+      <button class="token-btn" onclick="addToken('%(extractor)s')">site</button>
+      <button class="token-btn" onclick="addToken('%(playlist_index)s')">playlist#</button>
+      <button class="token-btn" onclick="addToken('%(id)s')">video_id</button>
+      <button class="token-btn" onclick="addToken(' - ')">separator</button>
+      <button class="token-btn" onclick="addToken('%(ext)s')">extension</button>
+      <button class="btn-sm btn-danger" onclick="resetTmpl()" style="font-size:11px;padding:4px 10px">Reset</button>
+    </div>
+    <p style="font-size:11px;color:var(--mu)">Preview: <span id="tmplPreview" style="color:var(--ac2);font-family:var(--mono)">My Video Title.mkv</span></p>
+  </div>
+  <div class="hr"></div>
+  <div class="sec">
+    <label class="lbl">&#128197; Scheduled download</label>
+    <div class="row2">
+      <div><label class="lbl" style="font-size:10px">Run at time</label><input type="time" id="schedTime" value="03:00"></div>
+      <div style="display:flex;align-items:flex-end"><button class="btn-sm" onclick="buildSchedule()" style="width:100%;padding:11px">Generate schedule</button></div>
+    </div>
+    <div class="sched-out" id="schedOut">
+      <div class="sched-code" id="schedCode"></div>
+      <button class="btn-sm" style="margin-top:6px" onclick="copyText(document.getElementById('schedCode').textContent)">Copy</button>
+    </div>
+  </div>
+  <div class="hr"></div>
+  <div class="sec">
+    <label class="lbl">&#128241; QR code &mdash; scan from phone</label>
+    <div style="display:flex;gap:8px">
+      <input type="text" id="qrInput" placeholder="Paste any URL to generate QR code">
+      <button class="btn-sm" onclick="generateQR()">Generate</button>
+    </div>
+    <div id="qr-wrap"><div id="qrcode"></div></div>
+  </div>
+</div>
+
+<!-- ===== PRESETS TAB ===== -->
+<div class="panel" id="panel-presets">
+  <div class="sec">
+    <label class="lbl">&#128190; Save current settings as preset</label>
+    <div style="display:flex;gap:8px">
+      <input type="text" id="presetName" placeholder="e.g. Archive 4K, TikTok music, Quick 720p">
+      <button class="btn-sm" onclick="savePreset()">Save</button>
+    </div>
+  </div>
+  <div class="sec">
+    <label class="lbl">My presets</label>
+    <div id="presetList"><p class="empty-state">No presets saved yet.</p></div>
+  </div>
+  <div class="hr"></div>
+  <div class="sec">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <label class="lbl" style="margin:0">&#128196; Command history (last 10)</label>
+      <button class="btn-sm btn-danger" onclick="clearHistory()">Clear all</button>
+    </div>
+    <div id="histList"><p class="empty-state">No commands generated yet.</p></div>
+  </div>
+</div>
+
+<!-- ===== FILES TAB ===== -->
+<div class="panel" id="panel-files">
+
+  <!-- What can be downloaded -->
+  <div class="sec">
+    <label class="lbl">Supported file types</label>
+    <div class="fcat-grid">
+      <div class="fcat"><span class="fcat-icon">&#128196;</span><div><span class="fcat-label">Documents</span><span class="fcat-sub">PDF, DOCX, XLSX, PPTX</span></div></div>
+      <div class="fcat"><span class="fcat-icon">&#128230;</span><div><span class="fcat-label">Archives</span><span class="fcat-sub">ZIP, RAR, 7Z, TAR, GZ</span></div></div>
+      <div class="fcat"><span class="fcat-icon">&#128190;</span><div><span class="fcat-label">Disk images</span><span class="fcat-sub">ISO, IMG, DMG</span></div></div>
+      <div class="fcat"><span class="fcat-icon">&#9881;&#65039;</span><div><span class="fcat-label">Software</span><span class="fcat-sub">EXE, MSI, APK, DEB, RPM</span></div></div>
+      <div class="fcat"><span class="fcat-icon">&#128444;&#65039;</span><div><span class="fcat-label">Images</span><span class="fcat-sub">JPG, PNG, GIF, WEBP, SVG</span></div></div>
+      <div class="fcat"><span class="fcat-icon">&#128250;</span><div><span class="fcat-label">Direct media</span><span class="fcat-sub">MP4, MKV, MP3, FLAC</span></div></div>
+      <div class="fcat"><span class="fcat-icon">&#128218;</span><div><span class="fcat-label">eBooks</span><span class="fcat-sub">EPUB, MOBI, AZW3</span></div></div>
+      <div class="fcat"><span class="fcat-icon">&#128290;</span><div><span class="fcat-label">Fonts</span><span class="fcat-sub">TTF, OTF, WOFF2</span></div></div>
+      <div class="fcat"><span class="fcat-icon">&#128202;</span><div><span class="fcat-label">Data files</span><span class="fcat-sub">CSV, JSON, XML, SQL</span></div></div>
+      <div class="fcat"><span class="fcat-icon">&#127760;</span><div><span class="fcat-label">Any direct URL</span><span class="fcat-sub">If the URL ends in a file, it works</span></div></div>
+    </div>
+  </div>
+
+  <!-- URL -->
+  <div class="sec">
+    <label class="lbl" for="fileUrl">Direct file URL</label>
+    <div style="display:flex;gap:8px">
+      <input type="text" id="fileUrl" placeholder="https://example.com/report.pdf" oninput="onFileUrl(this.value)">
+      <button class="btn-sm" onclick="pasteClipboard('fileUrl')">&#128203; Paste</button>
+    </div>
+    <div class="ftype-badge" id="ftypeBadge"></div>
+  </div>
+
+  <!-- Save as -->
+  <div class="row2">
+    <div class="sec" style="margin-bottom:0">
+      <label class="lbl" for="fileName">Save as (filename)</label>
+      <input type="text" id="fileName" placeholder="Auto-detected from URL">
+    </div>
+    <div class="sec" style="margin-bottom:0">
+      <label class="lbl" for="fileFolder">Save to folder</label>
+      <input type="text" id="fileFolder" placeholder="C:\Users\ofori\Downloads">
+    </div>
+  </div>
+  <div style="margin-bottom:18px"></div>
+
+  <!-- Download method -->
+  <div class="sec">
+    <label class="lbl">Download method</label>
+
+    <div class="method-card on" id="mc-fast" onclick="setMethod('fast')">
+      <div class="method-title">&#9889; Fast &mdash; Invoke-WebRequest / curl
+        <span class="method-tag">Recommended</span>
+      </div>
+      <div class="method-sub">Maximum speed, simple one-liner. Best for stable connections and files under 2GB.</div>
+    </div>
+
+    <div class="method-card" id="mc-reliable" onclick="setMethod('reliable')">
+      <div class="method-title">&#128260; Reliable &mdash; BITS Transfer / wget
+        <span class="method-tag" style="background:rgba(251,191,36,.12);color:var(--wn)">Resumable</span>
+      </div>
+      <div class="method-sub">Auto-resumes if interrupted. Perfect for large files (ISOs, installers) and unstable connections. Never re-downloads from scratch.</div>
+    </div>
+
+    <div class="method-card" id="mc-parallel" onclick="setMethod('parallel')">
+      <div class="method-title">&#128257; Parallel &mdash; aria2c multi-connection
+        <span class="method-tag" style="background:rgba(167,139,250,.12);color:var(--ac)">Max speed</span>
+      </div>
+      <div class="method-sub">Splits the file into 16 chunks downloaded simultaneously. Fastest possible for servers that support it. Requires aria2c installed.</div>
+    </div>
+  </div>
+
+  <!-- Options -->
+  <div class="sec">
+    <label class="lbl">Options</label>
+    <div class="tog-grid">
+      <div class="tog-row"><div><div class="tog-lbl">Verify download</div><div class="tog-sub">Check file size after download</div></div><label class="sw"><input type="checkbox" id="fVerify"><div class="sw-t"></div></label></div>
+      <div class="tog-row"><div><div class="tog-lbl">Auto-retry on fail</div><div class="tog-sub">Retry up to 5 times</div></div><label class="sw"><input type="checkbox" id="fRetry" checked><div class="sw-t"></div></label></div>
+      <div class="tog-row"><div><div class="tog-lbl">Create folder</div><div class="tog-sub">Auto-create destination folder</div></div><label class="sw"><input type="checkbox" id="fMkdir" checked><div class="sw-t"></div></label></div>
+      <div class="tog-row"><div><div class="tog-lbl">Skip if exists</div><div class="tog-sub">Don&apos;t overwrite existing files</div></div><label class="sw"><input type="checkbox" id="fSkip"><div class="sw-t"></div></label></div>
+    </div>
+  </div>
+
+  <!-- Batch -->
+  <div class="sec">
+    <label class="lbl">&#128203; Batch file downloads &mdash; one URL per line</label>
+    <textarea id="fileBatch" placeholder="https://example.com/report.pdf&#10;https://example.com/installer.exe&#10;https://example.com/dataset.zip&#10;https://example.com/image.png"></textarea>
+    <p style="font-size:11px;color:var(--mu);margin-top:6px">Leave the single URL field empty and fill this instead to generate a batch script.</p>
+  </div>
+
+</div>
+
+<!-- WARN -->
+<div class="warn" id="warnBox"></div>
+
+<!-- GENERATE -->
+<button class="btn-primary" onclick="build()">&#9889; Generate Command</button>
+
+<!-- OUTPUT -->
+<div class="out" id="outBox">
+  <div class="out-hdr">
+    <span class="out-title" id="outShell">PowerShell (Admin)</span>
+    <button class="btn-sm" id="cpBtn" onclick="copyCmd()">&#x2398; Copy</button>
+  </div>
+  <div class="out-code" id="outCode"></div>
+  <div class="chips" id="outChips"></div>
+</div>
+
+<div style="margin-top:28px;text-align:center;font-size:11px;color:var(--mu);line-height:1.9">
+  NEXVAULT &mdash; powered by <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" style="color:var(--ac2)">yt-dlp</a>
+  &bull; Open in any browser &bull; Edit freely in VS Code<br>
+  Videos, audio &amp; direct files &bull; 1000+ sites &bull; Windows / macOS / Linux
+</div>
+
+<script>
+// ─── PLATFORM CONFIG ──────────────────────────────────────────────────
+var PLAT={
+  windows:{cont:" `\n",sep:"\\",home:"C:\\Users\\ofori\\Downloads",shell:"PowerShell (Admin)",
+    update:"winget upgrade yt-dlp",
+    sched:function(t,cmd){return "schtasks /create /tn \"NEXVAULT Download\" /tr \"cmd /c "+cmd+"\" /sc once /st "+t+" /f";}},
+  macos:{cont:" \\\n",sep:"/",home:"~/Downloads",shell:"Terminal (bash)",
+    update:"brew upgrade yt-dlp",
+    sched:function(t,cmd){var p=t.split(":");return "# crontab -e then add:\n"+p[1]+" "+p[0]+" * * * "+cmd;}},
+  linux:{cont:" \\\n",sep:"/",home:"~/Downloads",shell:"Terminal (bash)",
+    update:"pip install -U yt-dlp --break-system-packages",
+    sched:function(t,cmd){var p=t.split(":");return "# crontab -e then add:\n"+p[1]+" "+p[0]+" * * * "+cmd;}}
+};
+var SPEEDS={fibre:{n:16,lbl:"16 parallel streams — optimal for 100Mbps+"},"4g":{n:8,lbl:"8 streams — optimal for 20-50Mbps"},"3g":{n:4,lbl:"4 streams — optimal for 5-20Mbps"},slow:{n:2,lbl:"2 streams — optimal for <5Mbps"}};
+var SITES={
+  "youtube.com":"YouTube","youtu.be":"YouTube","vimeo.com":"Vimeo","tiktok.com":"TikTok",
+  "twitter.com":"X / Twitter","x.com":"X / Twitter","instagram.com":"Instagram","twitch.tv":"Twitch",
+  "facebook.com":"Facebook","fb.watch":"Facebook","reddit.com":"Reddit","dailymotion.com":"Dailymotion",
+  "soundcloud.com":"SoundCloud","bilibili.com":"Bilibili","rumble.com":"Rumble","odysee.com":"Odysee",
+  "bandcamp.com":"Bandcamp","pinterest.com":"Pinterest","streamable.com":"Streamable","nicovideo.jp":"Niconico"
+};
+var SITE_COLORS={
+  "YouTube":"#ff0000","Vimeo":"#1ab7ea","TikTok":"#010101","X / Twitter":"#1da1f2",
+  "Instagram":"#e1306c","Twitch":"#9146ff","Facebook":"#1877f2","Reddit":"#ff4500",
+  "Dailymotion":"#0066dc","SoundCloud":"#ff5500","Bilibili":"#00b2ff","Rumble":"#85c742",
+  "Odysee":"#ef1970","Bandcamp":"#1da0c3","Niconico":"#000"
+};
+
+// ─── STATE ────────────────────────────────────────────────────────────
+var S={platform:"windows",theme:"dark",speed:"fibre",quality:"4k",format:"mkv",
+  audioFmt:"mp3",audioQ:"0",batchMode:"loop",cookie:"",tmpl:"%(title)s.%(ext)s",
+  org:"none",borg:"none",morg:"none",dlMethod:"fast",lastCmd:""};
+
+// ─── INIT ─────────────────────────────────────────────────────────────
+window.onload=function(){
+  document.getElementById("folder").value=PLAT.windows.home;
+  loadTheme(); renderPresets(); renderHistory(); updateLocPreview();
+  if(navigator.clipboard&&navigator.clipboard.readText){
+    navigator.clipboard.readText().then(function(t){
+      t=t.trim();
+      if(t.startsWith("http")){
+        document.getElementById("url").value=t;
+        detectSite(t);
+      }
+    }).catch(function(){});
+  }
+};
+
+// ─── SITE DETECTION ───────────────────────────────────────────────────
+function detectSite(url){
+  var badge=document.getElementById("siteBadge");
+  if(!url||!url.startsWith("http")){badge.classList.remove("on");return;}
+  var name="",color="#7c6ef7";
+  try{
+    var domain=new URL(url).hostname.replace("www.","");
+    for(var k in SITES){if(domain===k||domain.endsWith("."+k)){name=SITES[k];break;}}
+    if(!name)name=domain;
+    color=SITE_COLORS[name]||"#7c6ef7";
+  }catch(e){badge.classList.remove("on");return;}
+  badge.innerHTML="<span style=\"width:8px;height:8px;border-radius:50%;background:"+color+";display:inline-block\"></span> Detected: <strong>"+esc(name)+"</strong>";
+  badge.style.cssText="border-color:"+color+"40;color:"+color+";background:"+color+"12";
+  badge.classList.add("on");
+  // Update QR field too
+  document.getElementById("qrInput").value=url;
+}
+
+// ─── LOCATION PREVIEW ─────────────────────────────────────────────────
+function updateLocPreview(){
+  var folder=(document.getElementById("folder")||{value:""}).value.trim();
+  if(!folder)folder=PLAT[S.platform].home;
+  var sep=PLAT[S.platform].sep;
+  var tmpl=S.tmpl||"%(title)s.%(ext)s";
+  var path=buildPath(folder,S.org,tmpl,sep);
+  var el=document.getElementById("locPreview");
+  if(el)el.textContent=path;
+}
+function buildPath(base,org,tmpl,sep){
+  base=base.replace(/[\/]+$/,"");
+  if(org==="site") return base+sep+"%(extractor)s"+sep+tmpl;
+  if(org==="date") return base+sep+"%(upload_date>%Y)s"+sep+"%(upload_date>%m)s"+sep+tmpl;
+  if(org==="both") return base+sep+"%(extractor)s"+sep+"%(upload_date>%Y)s"+sep+tmpl;
+  return base+sep+tmpl;
+}
+
+// ─── PLATFORM ─────────────────────────────────────────────────────────
+function setPlatform(el){
+  document.querySelectorAll("#plat-pills .pill").forEach(function(p){p.classList.remove("on");});
+  el.classList.add("on");
+  S.platform=el.getAttribute("data-p");
+  var cfg=PLAT[S.platform];
+  document.getElementById("updateCmd").textContent=cfg.update;
+  document.getElementById("outShell").textContent=cfg.shell;
+  document.getElementById("folder").placeholder=cfg.home;
+  updateLocPreview();
+}
+
+// ─── SPEED ────────────────────────────────────────────────────────────
+function setSpeed(el){
+  document.querySelectorAll("#speed-pills .pill").forEach(function(p){p.classList.remove("on");});
+  el.classList.add("on");
+  S.speed=el.getAttribute("data-s");
+  var sp=SPEEDS[S.speed];
+  document.getElementById("speedInfo").textContent="-N "+sp.n+" • "+sp.lbl;
+}
+
+// ─── TABS ─────────────────────────────────────────────────────────────
+function switchTab(el){
+  document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("on");});
+  document.querySelectorAll(".panel").forEach(function(p){p.classList.remove("on");});
+  el.classList.add("on");
+  document.getElementById("panel-"+el.getAttribute("data-t")).classList.add("on");
+}
+
+// ─── PILL PICKER ──────────────────────────────────────────────────────
+function pick(el,group){
+  var attr="data-"+group;
+  document.querySelectorAll("["+attr+"]").forEach(function(p){p.classList.remove("on");});
+  el.classList.add("on");
+  var v=el.getAttribute(attr);
+  if(group==="q") S.quality=v;
+  else if(group==="f") S.format=v;
+  else if(group==="af") S.audioFmt=v;
+  else if(group==="aq") S.audioQ=v;
+  else if(group==="bm") S.batchMode=v;
+  else if(group==="ck") S.cookie=v;
+  else if(group==="org"){S.org=v; updateLocPreview();}
+  else if(group==="borg") S.borg=v;
+  else if(group==="dm") S.dlMethod=v;
+  else if(group==="morg") S.morg=v;
+}
+
+// ─── FILTER HELPERS ───────────────────────────────────────────────────
+function filterFor(q){
+  if(q==="4k") return "bestvideo[height>=2160]+bestaudio/bestvideo[height>=1440]+bestaudio/bestvideo[height>=1080]+bestaudio/bestvideo+bestaudio";
+  if(q==="1440") return "bestvideo[height>=1440]+bestaudio/bestvideo[height>=1080]+bestaudio/bestvideo+bestaudio";
+  if(q==="1080") return "bestvideo[height>=1080]+bestaudio/bestvideo+bestaudio";
+  if(q==="720") return "bestvideo[height>=720]+bestaudio/bestvideo+bestaudio";
+  return "bestvideo+bestaudio/best";
+}
+function labelFor(q){
+  return {k:"4K/2160p","4k":"4K/2160p","1440":"1440p","1080":"1080p","720":"720p","auto":"Auto best"}[q]||"Best";
+}
+
+// ─── BUILD ────────────────────────────────────────────────────────────
+function build(){
+  var t=document.querySelector(".tab.on").getAttribute("data-t");
+  if(t==="batch"){buildBatch();return;}
+  if(t==="music"){buildMusic();return;}
+  if(t==="files"){buildFiles();return;}
+  buildDownload();
+}
+
+function buildDownload(){
+  var url=document.getElementById("url").value.trim();
+  var folder=document.getElementById("folder").value.trim()||PLAT[S.platform].home;
+  var frags=SPEEDS[S.speed].n;
+  var subs=document.getElementById("tSubs").checked;
+  var thumb=document.getElementById("tThumb").checked;
+  var spons=document.getElementById("tSponsor").checked;
+  var meta=document.getElementById("tMeta").checked;
+  var skip=document.getElementById("tSkip").checked;
+  var chaps=document.getElementById("tChapters").checked;
+  var proxy=document.getElementById("proxyInput").value.trim();
+  var cookie=S.cookie;
+  var clipS=document.getElementById("clipStart").value.trim();
+  var clipE=document.getElementById("clipEnd").value.trim();
+  var tmpl=S.tmpl||"%(title)s.%(ext)s";
+  var sep=PLAT[S.platform].sep;
+  var C=PLAT[S.platform].cont;
+  var warns=[];
+  if(!url) warns.push("No URL entered.");
+  if(S.format==="mp4"&&(S.quality==="4k"||S.quality==="1440"))
+    warns.push("MP4 may cap at 1080p on YouTube/Vimeo — use MKV for true "+labelFor(S.quality)+".");
+  showWarn(warns);
+  var out=buildPath(folder,S.org,tmpl,sep);
+  var lines=["yt-dlp -f \""+filterFor(S.quality)+"\""];
+  if(S.quality!=="auto") lines.push("       --format-sort \"res,vcodec:vp9,acodec:opus\"");
+  lines.push("       -N "+frags+" --concurrent-fragments "+frags);
+  if(subs)   lines.push("       --write-subs --embed-subs --sub-langs \"all\"");
+  if(thumb)  lines.push("       --embed-thumbnail");
+  if(spons)  lines.push("       --sponsorblock-remove sponsor");
+  if(meta)   lines.push("       --embed-metadata");
+  if(skip)   lines.push("       --download-archive \""+folder+sep+"nv_archive.txt\"");
+  if(chaps)  lines.push("       --split-chapters");
+  if(proxy)  lines.push("       --proxy \""+proxy+"\"");
+  if(cookie) lines.push("       --cookies-from-browser "+cookie);
+  if(clipS&&clipE) lines.push("       --download-sections \"*"+clipS+"-"+clipE+"\"");
+  lines.push("       --merge-output-format "+S.format);
+  lines.push("       -o \""+out+"\"");
+  lines.push("       \""+( url||"YOUR_URL_HERE" )+"\"");
+  var cmd=lines.join(C);
+  showOutput(cmd);
+  showChips([{l:"Site",v:getSiteName(url)||"Any"},{l:"Quality",v:labelFor(S.quality)},{l:"Format",v:S.format.toUpperCase()},{l:"Streams",v:frags+"x"},{l:"Organise",v:S.org},{l:"Platform",v:S.platform}]);
+  addToHistory(cmd);
+}
+
+function buildBatch(){
+  var urls=document.getElementById("batchUrls").value.trim().split("\n").map(function(u){return u.trim();}).filter(Boolean);
+  var folder=document.getElementById("batchFolder").value.trim()||PLAT[S.platform].home;
+  var frags=SPEEDS[S.speed].n;
+  var sep=PLAT[S.platform].sep;
+  var tmpl=S.tmpl||"%(title)s.%(ext)s";
+  var out=buildPath(folder,S.borg,tmpl,sep);
+  if(!urls.length){showWarn(["No URLs entered."]);return;}
+  showWarn([]);
+  var flags="-f \""+filterFor(S.quality)+"\" --format-sort \"res,vcodec:vp9\" -N "+frags+" --concurrent-fragments "+frags+" --merge-output-format "+S.format+" -o \""+out+"\"";
+  var cmd;
+  if(S.platform==="windows"){
+    if(S.batchMode==="file") cmd="# Save your URLs to: "+folder+"\\urls.txt\n# Then run:\nyt-dlp "+flags+" --batch-file \""+folder+"\\urls.txt\"";
+    else cmd="$urls = @(\n"+urls.map(function(u){return '  "'+u+'"';}).join(",\n")+"\n)\nforeach ($url in $urls) {\n  yt-dlp "+flags+" \"$url\"\n}";
+  } else {
+    if(S.batchMode==="file") cmd="# Save URLs to: "+folder+"/urls.txt\n# Then run:\nyt-dlp "+flags+" --batch-file \""+folder+"/urls.txt\"";
+    else cmd="urls=(\n"+urls.map(function(u){return '  "'+u+'"';}).join("\n")+"\n)\nfor url in \"${urls[@]}\"; do\n  yt-dlp "+flags+" \"$url\"\ndone";
+  }
+  showOutput(cmd); showChips([{l:"URLs",v:urls.length+" queued"},{l:"Mode",v:S.batchMode},{l:"Streams",v:frags+"x"},{l:"Sites",v:"Mixed OK"}]);
+  addToHistory(cmd);
+}
+
+function buildMusic(){
+  var url=document.getElementById("musicUrl").value.trim();
+  var folder=document.getElementById("musicFolder").value.trim()||PLAT[S.platform].home;
+  var frags=SPEEDS[S.speed].n;
+  var thumb=document.getElementById("mThumb").checked;
+  var meta=document.getElementById("mMeta").checked;
+  var spons=document.getElementById("mSponsor").checked;
+  var skip=document.getElementById("mSkip").checked;
+  var sep=PLAT[S.platform].sep;
+  var C=PLAT[S.platform].cont;
+  if(!url){showWarn(["No URL entered."]);return;}
+  showWarn([]);
+  var mtmpl;
+  if(S.morg==="artist") mtmpl="%(uploader)s"+sep+"%(uploader)s - %(title)s.%(ext)s";
+  else if(S.morg==="site") mtmpl="%(extractor)s"+sep+"%(uploader)s - %(title)s.%(ext)s";
+  else mtmpl="%(uploader)s - %(title)s.%(ext)s";
+  var out=folder.replace(/[\/]+$/,"")+sep+mtmpl;
+  var lines=["yt-dlp -f \"bestaudio/best\""];
+  lines.push("       --extract-audio --audio-format "+S.audioFmt);
+  lines.push("       -N "+frags+" --concurrent-fragments "+frags);
+  if(S.audioQ!=="0") lines.push("       --audio-quality "+S.audioQ+"K");
+  if(thumb) lines.push("       --embed-thumbnail");
+  if(meta)  lines.push("       --embed-metadata");
+  if(spons) lines.push("       --sponsorblock-remove sponsor,music_offtopic");
+  if(skip)  lines.push("       --download-archive \""+folder+sep+"music_archive.txt\"");
+  lines.push("       -o \""+out+"\"");
+  lines.push("       \""+url+"\"");
+  var cmd=lines.join(C);
+  showOutput(cmd); showChips([{l:"Format",v:S.audioFmt.toUpperCase()},{l:"Quality",v:S.audioQ==="0"?"Best VBR":S.audioQ+"kbps"},{l:"Art",v:thumb?"On":"Off"},{l:"Tags",v:meta?"On":"Off"}]);
+  addToHistory(cmd);
+}
+
+// ─── FILE TYPE DETECTION ──────────────────────────────────────────────
+var FILE_TYPES={
+  doc:{exts:["pdf","doc","docx","xls","xlsx","ppt","pptx","txt","csv","rtf","odt","ods"],label:"Document",icon:"📄",color:"#e74c3c"},
+  archive:{exts:["zip","rar","7z","tar","gz","bz2","xz","tgz","tar.gz"],label:"Archive",icon:"📦",color:"#f39c12"},
+  image:{exts:["jpg","jpeg","png","gif","svg","webp","bmp","ico","tiff","tif","psd","raw"],label:"Image",icon:"🖼",color:"#3498db"},
+  audio:{exts:["mp3","wav","flac","aac","ogg","m4a","opus","wma","aiff"],label:"Audio file",icon:"🎵",color:"#9b59b6"},
+  video:{exts:["mp4","mkv","avi","mov","wmv","flv","webm","m4v","3gp","ts","mpg","mpeg"],label:"Video file",icon:"🎬",color:"#1abc9c"},
+  exe:{exts:["exe","msi","dmg","pkg","deb","rpm","appimage","apk","jar","bin"],label:"Installer / App",icon:"⚙",color:"#e67e22"},
+  code:{exts:["py","js","ts","html","css","json","xml","sql","yaml","yml","md","sh","bat","ps1","php","java","c","cpp","h","rs","go"],label:"Code / Data",icon:"💻",color:"#2ecc71"},
+  font:{exts:["ttf","otf","woff","woff2","eot"],label:"Font",icon:"🔤",color:"#a78bfa"},
+  ebook:{exts:["epub","mobi","azw","azw3","fb2"],label:"eBook",icon:"📚",color:"#f06292"}
+};
+
+function getFileExt(url){
+  try{
+    var p=new URL(url).pathname;
+    var m=p.match(/\.([a-zA-Z0-9]+)(?:\?|$)/);
+    return m?m[1].toLowerCase():"";
+  }catch(e){
+    var m2=url.match(/\.([a-zA-Z0-9]+)(?:\?|$)/);
+    return m2?m2[1].toLowerCase():"";
+  }
+}
+function getFileTypeInfo(ext){
+  for(var cat in FILE_TYPES){
+    if(FILE_TYPES[cat].exts.indexOf(ext)>-1) return FILE_TYPES[cat];
+  }
+  return null;
+}
+function onFileUrl(url){ detectFileType(url); }
+function detectFileType(url){
+  var badge=document.getElementById("ftypeBadge");
+  if(!url){badge.classList.remove("on");return;}
+  var ext=getFileExt(url);
+  var info=ext?getFileTypeInfo(ext):null;
+  var fname=url.split("/").pop().split("?")[0]||"file";
+  if(!document.getElementById("fileName").value) document.getElementById("fileName").placeholder=fname;
+  if(info){
+    badge.innerHTML="<span style='width:8px;height:8px;border-radius:50%;background:"+info.color+";display:inline-block'></span> "+info.icon+" <strong>"+info.label+"</strong> &bull; ."+ext+" detected";
+    badge.style.cssText="border-color:"+info.color+"40;color:"+info.color+";background:"+info.color+"12";
+  } else if(ext){
+    badge.innerHTML="&#127758; <strong>."+ext+"</strong> file detected";
+    badge.style.cssText="border-color:var(--ac)40;color:var(--ac);background:var(--ac)12";
+  } else {
+    badge.innerHTML="&#128279; Direct link detected";
+    badge.style.cssText="border-color:var(--mu)40;color:var(--mu);background:transparent";
+  }
+  badge.classList.add("on");
+}
+
+// ─── BUILD FILES ──────────────────────────────────────────────────────
+function buildFiles(){
+  var url      = document.getElementById("fileUrl").value.trim();
+  var batchRaw = document.getElementById("fileBatch").value.trim();
+  var folder   = document.getElementById("fileFolder").value.trim() || PLAT[S.platform].home;
+  var fname    = document.getElementById("fileName").value.trim();
+  var verify   = document.getElementById("fVerify").checked;
+  var retry    = document.getElementById("fRetry").checked;
+  var mkdir    = document.getElementById("fMkdir").checked;
+  var skip     = document.getElementById("fSkip").checked;
+  var sep      = PLAT[S.platform].sep;
+
+  var urls = batchRaw ? batchRaw.split("\n").map(function(u){return u.trim();}).filter(Boolean) : [];
+  if(!url && !urls.length){showWarn(["Enter at least one file URL."]);return;}
+  showWarn([]);
+
+  var cmd="";
+  if(urls.length>0){
+    cmd = buildFileBatch(urls, folder, sep, verify, retry, mkdir, skip);
+  } else {
+    var dest = folder.replace(/[\/\\]+$/,"") + sep + (fname || url.split("/").pop().split("?")[0] || "download");
+    cmd = buildFileSingle(url, dest, verify, retry, sep, folder, mkdir, skip);
+  }
+  showOutput(cmd);
+  var methodLabel = {fast:"Invoke-WebRequest / curl",reliable:"BITS Transfer / wget",parallel:"aria2c (parallel)"}[S.dlMethod]||S.dlMethod;
+  showChips([
+    {l:"Method",v:methodLabel},
+    {l:"Files",v:urls.length>0?(urls.length+" batch"):"1 file"},
+    {l:"Platform",v:S.platform},
+    {l:"Verify",v:verify?"On":"Off"},
+    {l:"Retry",v:retry?"On":"Off"}
+  ]);
+  addToHistory(cmd);
+}
+
+function buildFileSingle(url, dest, verify, retry, sep, folder, mkdir, skip){
+  if(S.dlMethod==="parallel") return buildFileParallel(url, dest, verify, retry);
+  var lines=[];
+  if(S.platform==="windows"){
+    if(mkdir) lines.push("New-Item -ItemType Directory -Path (Split-Path '"+dest+"') -Force | Out-Null");
+    if(skip)  lines.push("if (Test-Path '"+dest+"') { Write-Host 'Already exists, skipping.' ; exit 0 }");
+    if(lines.length) lines.push("");
+    if(S.dlMethod==="reliable"){
+      lines.push("Import-Module BitsTransfer");
+      lines.push("$url  = \""+url+"\"");
+      lines.push("$dest = \""+dest+"\"");
+      lines.push("");
+      lines.push("$job = Start-BitsTransfer `");
+      lines.push("  -Source      $url `");
+      lines.push("  -Destination $dest `");
+      lines.push("  -DisplayName \"NEXVAULT Download\" `");
+      lines.push("  -Priority    High `");
+      lines.push("  -Asynchronous");
+      lines.push("");
+      lines.push("while ($job.JobState -notin @('Transferred','Error')) {");
+      lines.push("  $pct = if ($job.BytesTotal -gt 0) {");
+      lines.push("    [math]::Round(($job.BytesTransferred / $job.BytesTotal) * 100, 1)");
+      lines.push("  } else { 0 }");
+      lines.push("  Write-Progress -Activity 'Downloading' -Status \"$pct% complete\" -PercentComplete $pct");
+      lines.push("  Start-Sleep -Seconds 2 ; $job.Refresh()");
+      lines.push("}");
+      lines.push("");
+      lines.push("if ($job.JobState -eq 'Transferred') {");
+      lines.push("  Complete-BitsTransfer -BitsJob $job");
+      if(verify){
+        lines.push("  $size = (Get-Item $dest).Length");
+        lines.push("  Write-Host \"\u2713 Done: $dest ($size bytes)\" -ForegroundColor Green");
+      } else {
+        lines.push("  Write-Host \"\u2713 Download complete: $dest\" -ForegroundColor Green");
+      }
+      lines.push("} else {");
+      lines.push("  Write-Warning \"Failed: $($job.ErrorDescription)\"");
+      lines.push("  $job | Remove-BitsTransfer");
+      lines.push("}");
+    } else {
+      lines.push("$ProgressPreference = 'SilentlyContinue'");
+      lines.push("$url  = \""+url+"\"");
+      lines.push("$dest = \""+dest+"\"");
+      lines.push("");
+      lines.push("try {");
+      if(retry) lines.push("  $i=0; do { $i++; try { Invoke-WebRequest -Uri $url -OutFile $dest -UseBasicParsing; break } catch { if($i -ge 5){ throw } Start-Sleep 3 } } while($true)");
+      else      lines.push("  Invoke-WebRequest -Uri $url -OutFile $dest -UseBasicParsing");
+      if(verify){
+        lines.push("  $size = (Get-Item $dest).Length");
+        lines.push("  Write-Host \"\u2713 Saved: $dest ($size bytes)\" -ForegroundColor Green");
+      } else {
+        lines.push("  Write-Host \"\u2713 Saved: $dest\" -ForegroundColor Green");
+      }
+      lines.push("} catch { Write-Warning \"Failed: $_\" }");
+    }
+  } else {
+    // macOS / Linux
+    if(mkdir) lines.push('mkdir -p "$(dirname \''+dest+'\')"');
+    if(skip)  lines.push('[ -f "'+dest+'" ] && echo "Already exists, skipping." && exit 0');
+    if(lines.length) lines.push("");
+    lines.push('url="'+url+'"');
+    lines.push('dest="'+dest+'"');
+    lines.push("");
+    var retryFlag = retry ? "--retry 5 --retry-delay 3 " : "";
+    lines.push("curl -L "+retryFlag+"--progress-bar -o \"$dest\" \"$url\"");
+    if(verify){
+      lines.push("");
+      lines.push("if [ -f \"$dest\" ]; then");
+      lines.push("  size=$(wc -c < \"$dest\")");
+      lines.push("  echo \"\u2713 Saved: $dest ($size bytes)\"");
+      lines.push("else");
+      lines.push("  echo \"\u2717 Download failed\"");
+      lines.push("fi");
+    }
+  }
+  return lines.join("\n");
+}
+
+function buildFileBatch(urls, folder, sep, verify, retry){
+  var lines=[];
+  var base=folder.replace(/[\\/]+$/,"");
+
+  if(S.dlMethod==="parallel"){
+    if(S.platform==="windows"){
+      lines.push("# Requires aria2: winget install aria2.aria2");
+      lines.push("$inputFile = \"$env:TEMP\\nexvault_batch.txt\"");
+      lines.push("@(");
+      urls.forEach(function(u){ lines.push("  \""+u+"\""); });
+      lines.push(") | Out-File -FilePath $inputFile -Encoding utf8");
+      lines.push("");
+      lines.push("aria2c -x 16 -s 16 -k 1M `");
+      lines.push("  --dir=\""+base+"\" `");
+      if(retry) lines.push("  --max-tries=5 --retry-wait=3 `");
+      lines.push("  -i $inputFile");
+      if(verify) lines.push("Write-Host \"\u2713 Batch download complete \u2014 check "+base+"\" -ForegroundColor Green");
+    } else {
+      lines.push("# Requires aria2: brew install aria2  /  sudo apt install aria2");
+      lines.push("cat > /tmp/nexvault_batch.txt << 'EOF'");
+      urls.forEach(function(u){ lines.push(u); });
+      lines.push("EOF");
+      lines.push("");
+      lines.push("aria2c -x 16 -s 16 -k 1M \\");
+      lines.push("  --dir=\""+base+"\" \\");
+      if(retry) lines.push("  --max-tries=5 --retry-wait=3 \\");
+      lines.push("  -i /tmp/nexvault_batch.txt");
+      if(verify) lines.push("echo \"\u2713 Batch download complete \u2014 check "+base+"\"");
+    }
+    return lines.join(S.platform==="windows"?"\n":"\n");
+  }
+
+  if(S.platform==="windows"){
+    if(S.dlMethod==="reliable"){
+      lines.push("Import-Module BitsTransfer");
+      lines.push("");
+      lines.push("$downloads = @(");
+      urls.forEach(function(u){
+        var fn=u.split("/").pop().split("?")[0]||"file";
+        lines.push("  @{ url=\""+u+"\"; dest=\""+base+sep+fn+"\" },");
+      });
+      lines.push(")");
+      lines.push("");
+      lines.push("$jobs = @()");
+      lines.push("foreach ($d in $downloads) {");
+      lines.push("  Write-Host \"Queuing: $($d.dest)\"");
+      lines.push("  $jobs += Start-BitsTransfer -Source $d.url -Destination $d.dest -Priority High -Asynchronous");
+      lines.push("}");
+      lines.push("");
+      lines.push("Write-Host \"Downloading "+urls.length+" files in parallel...\"");
+      lines.push("$jobs | Wait-Job | Out-Null");
+      lines.push("$jobs | Complete-BitsTransfer");
+      if(verify){
+        lines.push("");
+        lines.push("foreach ($d in $downloads) {");
+        lines.push("  if (Test-Path $d.dest) {");
+        lines.push("    $s = (Get-Item $d.dest).Length");
+        lines.push("    Write-Host \"\u2713 $($d.dest) ($s bytes)\" -ForegroundColor Green");
+        lines.push("  } else {");
+        lines.push("    Write-Warning \"Missing: $($d.dest)\"");
+        lines.push("  }");
+        lines.push("}");
+      }
+    } else {
+      lines.push("$ProgressPreference = 'SilentlyContinue'");
+      lines.push("");
+      lines.push("$downloads = @(");
+      urls.forEach(function(u){
+        var fn=u.split("/").pop().split("?")[0]||"file";
+        lines.push("  @{ url=\""+u+"\"; dest=\""+base+sep+fn+"\" },");
+      });
+      lines.push(")");
+      lines.push("");
+      lines.push("foreach ($d in $downloads) {");
+      lines.push("  Write-Host \"Downloading $($d.dest)...\"");
+      if(retry) lines.push("  $i=0; do { $i++; try { Invoke-WebRequest -Uri $d.url -OutFile $d.dest -UseBasicParsing; break } catch { if($i -ge 5){ Write-Warning \"Failed: $($d.url)\"; break }; Start-Sleep 3 } } while($true)");
+      else      lines.push("  Invoke-WebRequest -Uri $d.url -OutFile $d.dest -UseBasicParsing");
+      if(verify) lines.push("  if (Test-Path $d.dest) { Write-Host \"\u2713 Done\" -ForegroundColor Green } else { Write-Warning \"Failed!\" }");
+      lines.push("}");
+      lines.push("Write-Host \"\u2713 All "+urls.length+" files downloaded!\" -ForegroundColor Green");
+    }
+  } else {
+    lines.push("# Download "+urls.length+" files with curl");
+    lines.push("declare -A files=(");
+    urls.forEach(function(u){
+      var fn=u.split("/").pop().split("?")[0]||"file";
+      lines.push("  [\""+fn+"\"]='"+u+"'");
+    });
+    lines.push(")");
+    lines.push("");
+    var retryFlag = retry ? "--retry 5 --retry-delay 3 " : "";
+    lines.push("for name in \"${!files[@]}\"; do");
+    lines.push("  echo \"Downloading $name...\"");
+    lines.push("  curl -L "+retryFlag+"--progress-bar -o \""+base+sep+"$name\" \"${files[$name]}\"");
+    if(verify) lines.push("  [ -f \""+base+sep+"$name\" ] && echo \"\u2713 $name saved\" || echo \"\u2717 $name failed\"");
+    lines.push("done");
+    lines.push("echo \"\u2713 All done!\"");
+  }
+  return lines.join("\n");
+}
+
+
+// ─── METHOD SELECTOR ─────────────────────────────────────────────────
+function setMethod(m){
+  S.dlMethod=m;
+  ["fast","reliable","parallel"].forEach(function(id){
+    var el=document.getElementById("mc-"+id);
+    if(el) el.classList.toggle("on", id===m);
+  });
+}
+
+// ─── PARALLEL (aria2c) CMD ────────────────────────────────────────────
+function buildFileParallel(url, dest, verify, retry){
+  var lines=[];
+  if(S.platform==="windows"){
+    lines.push("# Requires aria2: winget install aria2.aria2");
+    lines.push("");
+    lines.push("$url  = \""+url+"\"");
+    lines.push("$dest = \""+dest+"\"");
+    lines.push("$dir  = Split-Path $dest");
+    lines.push("$file = Split-Path $dest -Leaf");
+    lines.push("");
+    lines.push("aria2c -x 16 -s 16 -k 1M `");
+    lines.push("  --dir=\"$dir\" `");
+    lines.push("  --out=\"$file\" `");
+    if(retry) lines.push("  --max-tries=5 --retry-wait=3 `");
+    lines.push("  \"$url\"");
+    if(verify){
+      lines.push("");
+      lines.push("if (Test-Path $dest) {");
+      lines.push("  $size = (Get-Item $dest).Length");
+      lines.push("  Write-Host \"\u2713 Saved: $dest ($size bytes)\" -ForegroundColor Green");
+      lines.push("} else { Write-Warning \"Download may have failed\" }");
+    }
+  } else {
+    lines.push("# Requires aria2: brew install aria2  /  sudo apt install aria2");
+    lines.push("");
+    lines.push("url=\""+url+"\"");
+    lines.push("dest=\""+dest+"\"");
+    lines.push("dir=$(dirname \"$dest\")");
+    lines.push("file=$(basename \"$dest\")");
+    lines.push("");
+    lines.push("aria2c -x 16 -s 16 -k 1M \\");
+    lines.push("  --dir=\"$dir\" \\");
+    lines.push("  --out=\"$file\" \\");
+    if(retry) lines.push("  --max-tries=5 --retry-wait=3 \\");
+    lines.push("  \"$url\"");
+    if(verify){
+      lines.push("");
+      lines.push("if [ -f \"$dest\" ]; then");
+      lines.push("  size=$(wc -c < \"$dest\")");
+      lines.push("  echo \"\u2713 Saved: $dest ($size bytes)\"");
+      lines.push("else");
+      lines.push("  echo \"\u2717 Failed\"");
+      lines.push("fi");
+    }
+  }
+  return lines.join("\n");
+}
+
+// ─── SCHEDULE ─────────────────────────────────────────────────────────
+function buildSchedule(){
+  var t=document.getElementById("schedTime").value||"03:00";
+  var cmd=S.lastCmd.replace(/\s*[`\\]\s*\n\s*/g," ");
+  if(!cmd){alert("Generate a command first on the Download tab.");return;}
+  var sc=PLAT[S.platform].sched(t,cmd);
+  document.getElementById("schedCode").textContent=sc;
+  document.getElementById("schedOut").style.display="block";
+}
+
+// ─── TEMPLATE ─────────────────────────────────────────────────────────
+function addToken(token){
+  var cur=S.tmpl.replace(".%(ext)s","");
+  S.tmpl=token==="%(ext)s"?cur+"."+token:cur+token+".%(ext)s";
+  updateTmpl();
+}
+function resetTmpl(){S.tmpl="%(title)s.%(ext)s";updateTmpl();}
+function updateTmpl(){
+  document.getElementById("tmplDisplay").textContent=S.tmpl;
+  var p=S.tmpl.replace("%(title)s","My Video").replace("%(uploader)s","ChannelName")
+    .replace("%(upload_date)s","20260616").replace("%(extractor)s","youtube")
+    .replace("%(playlist_index)s","01").replace("%(id)s","abc123XYZ")
+    .replace("%(ext)s",S.format||"mkv");
+  document.getElementById("tmplPreview").textContent=p;
+  updateLocPreview();
+}
+
+// ─── QR ───────────────────────────────────────────────────────────────
+function generateQR(){
+  var url=document.getElementById("qrInput").value.trim();
+  if(!url){alert("Enter a URL first.");return;}
+  document.getElementById("qrcode").innerHTML="";
+  document.getElementById("qr-wrap").classList.add("on");
+  try{new QRCode(document.getElementById("qrcode"),{text:url,width:180,height:180,colorDark:"#000",colorLight:"#fff"});}
+  catch(e){document.getElementById("qrcode").textContent="QR library not loaded. Check internet.";}
+}
+
+// ─── SITES TOGGLE ─────────────────────────────────────────────────────
+function toggleSites(el){
+  var g=document.getElementById("sitesGrid");
+  g.classList.toggle("on");
+  document.getElementById("sitesArrow").textContent=g.classList.contains("on")?"&#9660;":"&#9654;";
+}
+
+// ─── CLIPBOARD ────────────────────────────────────────────────────────
+function pasteClipboard(id){
+  if(navigator.clipboard&&navigator.clipboard.readText)
+    navigator.clipboard.readText().then(function(t){
+      document.getElementById(id).value=t.trim();
+      if(id==="url") detectSite(t.trim());
+    }).catch(function(){promptPaste(id);});
+  else promptPaste(id);
+}
+function promptPaste(id){var v=prompt("Paste URL:");if(v){document.getElementById(id).value=v.trim();if(id==="url")detectSite(v.trim());}}
+
+// ─── COPY ─────────────────────────────────────────────────────────────
+function copyCmd(){
+  copyText(S.lastCmd);
+  var b=document.getElementById("cpBtn");
+  b.classList.add("ok");b.textContent="\u2713 Copied!";
+  setTimeout(function(){b.classList.remove("ok");b.textContent="\u2398 Copy";},2200);
+}
+function copyText(txt){
+  try{navigator.clipboard.writeText(txt).catch(function(){fbCopy(txt);});}catch(e){fbCopy(txt);}
+}
+function fbCopy(txt){
+  var ta=document.createElement("textarea");ta.value=txt;ta.style.cssText="position:fixed;opacity:0;top:0;left:0;";
+  document.body.appendChild(ta);ta.focus();ta.select();
+  try{document.execCommand("copy");}catch(e){}document.body.removeChild(ta);
+}
+
+// ─── THEME ────────────────────────────────────────────────────────────
+function toggleTheme(){
+  S.theme=S.theme==="dark"?"light":"dark";
+  document.body.classList.toggle("light",S.theme==="light");
+  document.getElementById("themeBtn").textContent=S.theme==="dark"?"\u2600\ufe0f":"\ud83c\udf19";
+  try{localStorage.setItem("nv_theme",S.theme);}catch(e){}
+}
+function loadTheme(){
+  try{var t=localStorage.getItem("nv_theme");if(t){S.theme=t;document.body.classList.toggle("light",t==="light");document.getElementById("themeBtn").textContent=t==="dark"?"\u2600\ufe0f":"\ud83c\udf19";}}catch(e){}
+}
+
+// ─── PRESETS ──────────────────────────────────────────────────────────
+function savePreset(){
+  var name=document.getElementById("presetName").value.trim();
+  if(!name){alert("Enter a preset name.");return;}
+  var p={name:name,date:new Date().toLocaleDateString(),quality:S.quality,format:S.format,speed:S.speed,platform:S.platform,tmpl:S.tmpl,org:S.org,cookie:S.cookie,
+    subs:document.getElementById("tSubs").checked,thumb:document.getElementById("tThumb").checked,
+    sponsor:document.getElementById("tSponsor").checked,meta:document.getElementById("tMeta").checked,
+    skip:document.getElementById("tSkip").checked,chapters:document.getElementById("tChapters").checked};
+  var ps=getLS("nv_presets",[]).filter(function(x){return x.name!==name;});
+  ps.unshift(p);setLS("nv_presets",ps);
+  document.getElementById("presetName").value="";renderPresets();
+}
+function loadPreset(name){
+  var p=getLS("nv_presets",[]).find(function(x){return x.name===name;});
+  if(!p)return;
+  S.quality=p.quality;S.format=p.format;S.speed=p.speed||"fibre";S.tmpl=p.tmpl||"%(title)s.%(ext)s";
+  S.org=p.org||"none";S.cookie=p.cookie||"";S.platform=p.platform||"windows";
+
+  pickByVal("q",S.quality);pickByVal("f",S.format);pickByVal("s",S.speed);
+  pickByVal("org",S.org);pickByVal("ck",S.cookie);pickByVal("p",S.platform);
+
+  // Refresh dependent UI that pickByVal alone doesn't update
+  var sp=SPEEDS[S.speed]||SPEEDS.fibre;
+  document.getElementById("speedInfo").textContent="-N "+sp.n+" \u2022 "+sp.lbl;
+  var cfg=PLAT[S.platform];
+  document.getElementById("updateCmd").textContent=cfg.update;
+  document.getElementById("outShell").textContent=cfg.shell;
+  document.getElementById("folder").placeholder=cfg.home;
+
+  updateTmpl();updateLocPreview();
+  document.getElementById("tSubs").checked=!!p.subs;document.getElementById("tThumb").checked=!!p.thumb;
+  document.getElementById("tSponsor").checked=!!p.sponsor;document.getElementById("tMeta").checked=!!p.meta;
+  document.getElementById("tSkip").checked=!!p.skip;document.getElementById("tChapters").checked=!!p.chapters;
+  alert("Preset \""+name+"\" loaded!");
+}
+function deletePreset(name){
+  if(!confirm("Delete \""+name+"\"?"))return;
+  setLS("nv_presets",getLS("nv_presets",[]).filter(function(p){return p.name!==name;}));renderPresets();
+}
+function renderPresets(){
+  var ps=getLS("nv_presets",[]),el=document.getElementById("presetList");
+  if(!ps.length){el.innerHTML="<p class=\"empty-state\">No presets saved yet.</p>";return;}
+  el.innerHTML=ps.map(function(p){
+    return "<div class=\"preset-item\"><div><div class=\"preset-name\">"+esc(p.name)+"</div><div class=\"preset-meta\">"+esc(p.date)+" &bull; "+esc(p.quality)+" &bull; "+esc((p.format||"mkv").toUpperCase())+"</div></div><button class=\"btn-sm\" onclick=\"loadPreset(\'"+esc(p.name)+"\')\">Load</button><button class=\"btn-sm btn-danger\" onclick=\"deletePreset(\'"+esc(p.name)+"\')\">&#10005;</button></div>";
+  }).join("");
+}
+
+// ─── HISTORY ──────────────────────────────────────────────────────────
+function addToHistory(cmd){
+  if(!cmd)return;
+  var h=getLS("nv_history",[]);
+  h.unshift({cmd:cmd,date:new Date().toLocaleString()});
+  if(h.length>10)h=h.slice(0,10);
+  setLS("nv_history",h);renderHistory();
+}
+function clearHistory(){if(!confirm("Clear all history?"))return;setLS("nv_history",[]);renderHistory();}
+function renderHistory(){
+  var h=getLS("nv_history",[]),el=document.getElementById("histList");
+  if(!h.length){el.innerHTML="<p class=\"empty-state\">No commands yet.</p>";return;}
+  el.innerHTML=h.map(function(x,i){
+    return "<div class=\"hist-item\"><div style=\"display:flex;justify-content:space-between;align-items:center\"><span class=\"hist-date\">"+esc(x.date)+"</span><button class=\"btn-sm\" onclick=\"restoreCmd("+i+")\" >Restore</button></div><div class=\"hist-cmd\">"+esc(x.cmd.substring(0,220))+(x.cmd.length>220?"...":"")+"</div></div>";
+  }).join("");
+}
+function restoreCmd(i){var h=getLS("nv_history",[]);if(h[i]){S.lastCmd=h[i].cmd;showOutput(h[i].cmd);}}
+
+// ─── OUTPUT HELPERS ───────────────────────────────────────────────────
+function showOutput(cmd){
+  S.lastCmd=cmd;
+  document.getElementById("outCode").textContent=cmd;
+  document.getElementById("outBox").classList.add("on");
+  var box=document.getElementById("outBox");
+  if(box && typeof box.scrollIntoView==="function"){
+    try{ box.scrollIntoView({behavior:"smooth",block:"nearest"}); }catch(e){}
+  }
+}
+function showChips(arr){
+  document.getElementById("outChips").innerHTML=arr.map(function(c){
+    return "<div class=\"chip\">"+c.l+" <b>"+c.v+"</b></div>";
+  }).join("");
+}
+function showWarn(arr){
+  var w=document.getElementById("warnBox");
+  if(arr.length){w.innerHTML="&#9888; "+arr.join("<br>&#9888; ");w.classList.add("on");}
+  else w.classList.remove("on");
+}
+
+// ─── UTILS ────────────────────────────────────────────────────────────
+function getSiteName(url){
+  if(!url)return"";
+  try{var d=new URL(url).hostname.replace("www.","");for(var k in SITES)if(d===k||d.endsWith("."+k))return SITES[k];return d;}catch(e){return"";}
+}
+function getLS(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function setLS(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function pickByVal(group,val){document.querySelectorAll("[data-"+group+"]").forEach(function(e){e.classList.toggle("on",e.getAttribute("data-"+group)===val);});}
+</script>
+</body>
+</html>
